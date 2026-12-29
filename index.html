@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nordlicht">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070b1a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Nordlicht – Minecraft Server</title>
+<style>
+:root{--nacht:#070b1a;--karte:#111830;--rand:#263256;--text:#eaf2ff;--leise:#9fb0d0;--gruen:#3dffa2;--tuerkis:#2fd9e8;--violett:#a66bff;--pink:#ff6bcb}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--nacht);color:var(--text);min-height:100vh;line-height:1.5}
+.himmel{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.himmel i{position:absolute;width:90vw;height:45vh;border-radius:50%;filter:blur(70px);opacity:.3;animation:wehen 16s ease-in-out infinite alternate}
+.himmel i:nth-child(1){background:var(--gruen);top:-18vh;left:-20vw}
+.himmel i:nth-child(2){background:var(--tuerkis);top:-12vh;left:25vw;animation-delay:-5s}
+.himmel i:nth-child(3){background:var(--violett);top:-8vh;left:55vw;animation-delay:-10s}
+@keyframes wehen{to{transform:translate(8vw,8vh) skewX(-18deg) scaleY(1.3)}}
+@media (prefers-reduced-motion:reduce){.himmel i{animation:none}}
+header{position:sticky;top:0;z-index:5;background:rgba(7,11,26,.85);backdrop-filter:blur(10px);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gruen),var(--tuerkis),var(--violett),var(--pink)) 1}
+.leiste{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-size:1.5rem;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,var(--gruen),var(--tuerkis),var(--violett),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:6px}
+nav button{background:none;border:1px solid transparent;color:var(--leise);padding:8px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{color:var(--nacht);background:linear-gradient(90deg,var(--gruen),var(--tuerkis))}
+#spielerName{width:160px;padding:8px 14px;border-radius:99px}
+@media (max-width:640px){.logo{font-size:1.2rem}#spielerName{width:135px}nav{order:3;width:100%}nav button{flex:1}}
+.fragen{margin-top:16px;border-top:1px solid var(--rand);padding-top:12px}
+.fragen h3{font-size:1rem;margin-bottom:4px}
+.fragen .zeile{align-items:flex-start}
+.fragen .zeile p{margin-top:0}
+.fragen b{color:var(--tuerkis)}
+.fragen small{color:var(--leise);margin-left:8px}
+.fragen textarea{margin:10px 0 8px}
+main{max-width:1000px;margin:auto;padding:24px 16px 60px}
+h1{font-size:1.8rem;margin-bottom:16px}
+h2{font-size:1.2rem;margin-bottom:12px}
+.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.karte{background:rgba(17,24,48,.9);border:1px solid var(--rand);border-radius:16px;padding:18px;overflow-wrap:anywhere}
+article.karte>img{width:100%;height:150px;object-fit:contain;border-radius:10px;margin-bottom:12px;background:var(--nacht)}
+.karte p{color:var(--leise);white-space:pre-wrap}
+.preis{display:inline-block;margin-top:12px;font-weight:700;color:var(--gruen);border:1px solid var(--gruen);border-radius:99px;padding:3px 14px}
+.leer{color:var(--leise);text-align:center;padding:50px 20px;border:2px dashed var(--rand);border-radius:16px;grid-column:1/-1}
+.wiki{display:grid;gap:12px;margin-top:16px}
+details summary{cursor:pointer;font-weight:700;font-size:1.1rem}
+details p{margin-top:10px}
+details img{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin:12px auto 0}
+input,textarea{width:100%;background:var(--nacht);border:1px solid var(--rand);border-radius:10px;color:var(--text);padding:11px 12px;font:inherit;font-size:16px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--tuerkis);outline-offset:1px}
+label{display:block;margin-bottom:12px;color:var(--leise);font-size:.92rem}
+label input,label textarea{margin-top:4px;color:var(--text)}
+.knopf{border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;color:var(--nacht);background:linear-gradient(90deg,var(--gruen),var(--tuerkis),var(--violett))}
+.knopf.zweit{background:var(--rand);color:var(--text)}
+.knopf.weg{flex-shrink:0;background:var(--pink);padding:6px 14px}
+.schmal{max-width:380px;margin:30px auto}
+.zwei{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:16px;align-items:start}
+.zeile{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rand);overflow-wrap:anywhere}
+.zeile span{min-width:0}
+.meldung{min-height:1.5em;margin-top:8px;color:var(--pink)}
+#status{color:var(--gruen);margin-bottom:8px}
+.befehle{margin-top:16px}
+.befehle h3{font-size:1rem;margin-bottom:4px}
+.befehle code{min-width:0;font-family:ui-monospace,Consolas,monospace;color:var(--gruen);user-select:all}
+.knopf.kopieren{flex-shrink:0;padding:6px 14px}
+header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#verbindung:empty{display:none}
+#intro{position:fixed;inset:0;z-index:50;background:#070b1a;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;animation:introWeg .6s ease 2.8s forwards}
+#intro.weg{animation:introWeg .3s ease forwards}
+#intro i{position:absolute;left:-60%;width:220%;height:90px;border-radius:50%;filter:blur(28px);opacity:.65;animation:streifen 3s ease-in-out infinite alternate}
+#intro i:nth-of-type(1){top:14%;background:linear-gradient(90deg,transparent,var(--gruen),transparent)}
+#intro i:nth-of-type(2){top:32%;background:linear-gradient(90deg,transparent,var(--tuerkis),transparent);animation-delay:-2s}
+#intro i:nth-of-type(3){top:58%;background:linear-gradient(90deg,transparent,var(--violett),transparent);animation-delay:-1s}
+#intro i:nth-of-type(4){top:76%;background:linear-gradient(90deg,transparent,var(--pink),transparent);animation-delay:-2.6s}
+@keyframes streifen{from{transform:translate(-18%,-30px) rotate(-16deg)}to{transform:translate(18%,45px) rotate(-6deg) scaleY(1.5)}}
+#intro svg{position:relative;width:min(48vw,220px);filter:drop-shadow(0 0 18px var(--tuerkis));animation:schweben 1.4s ease-in-out 1.3s infinite alternate}
+#intro path{fill:none;stroke:#fff;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:zeichnenN 1.3s ease-in-out .2s forwards}
+@keyframes zeichnenN{to{stroke-dashoffset:0}}
+@keyframes schweben{to{transform:translateY(-10px) scale(1.06)}}
+#intro .logo{position:relative;margin-top:24px;font-size:2rem;letter-spacing:6px;opacity:0;animation:auftauchen .8s ease 1.2s forwards}
+@keyframes auftauchen{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes introWeg{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#intro{animation-delay:1s}#intro *{animation:none!important;opacity:1;stroke-dashoffset:0!important}#intro i{opacity:.4}}
+#botKnopf{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;border-radius:99px;box-shadow:0 4px 24px rgba(47,217,232,.45)}
+#bot{position:fixed;right:12px;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;max-width:380px;margin-left:auto;height:min(65vh,520px);display:flex;flex-direction:column;padding:12px;background:#111830}
+#botVerlauf{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.blase{background:var(--nacht);border:1px solid var(--rand);border-radius:14px;padding:10px 12px;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.blase.ich{align-self:flex-end;border-color:var(--tuerkis)}
+.blase .befehle{margin-top:8px;white-space:normal}
+#botForm{display:flex;gap:8px}
+#botForm input{min-width:0}
+#botForm button{flex-shrink:0;white-space:nowrap}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+/* ---- Design: dunkler Client-Stil ---- */
+:root{--nacht:#10131f;--karte:#181d2e;--rand:#2a3350;--text:#eef2ff;--leise:#a7b0c8;--gruen:#66ba8a;--tuerkis:#72cfd4;--violett:#a27cf5;--pink:#e2607a;--blau:#72c8f5;--verlauf:linear-gradient(90deg,#a27cf5,#72c8f5)}
+body{background:linear-gradient(110deg,#10131f 35%,#1c2340 75%,#232d52) fixed}
+.himmel i{opacity:.12}
+header{background:rgba(16,19,31,.94);border-image:none;border-bottom:1px solid var(--rand)}
+.marke{display:flex;align-items:center;gap:10px}
+.zeichen{width:38px;height:38px;flex-shrink:0}
+.logo{background:var(--verlauf);-webkit-background-clip:text;background-clip:text;letter-spacing:1px}
+nav{background:var(--karte);border:1px solid var(--rand);border-radius:10px;padding:4px}
+nav button{border:0;border-radius:7px;padding:7px 22px}
+nav button[aria-selected=true]{color:#fff;background:#2b3558;box-shadow:inset 0 -3px 0 var(--blau)}
+#spielerName{border-radius:8px;background:var(--karte)}
+.banner{display:flex;gap:16px;align-items:center;padding:18px;margin-bottom:18px;background:linear-gradient(100deg,#111522,#232d52);border:1px solid var(--rand);border-radius:12px}
+.banner .gross{width:72px;height:72px}
+.banner small{color:var(--leise);font-weight:700;letter-spacing:2px;font-size:.68rem}
+.banner h1{margin:2px 0;font-size:1.5rem;line-height:1.2}
+.banner h1 span{background:var(--verlauf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.banner p{color:var(--leise);font-size:.9rem}
+.karte,#bot{background:var(--karte);border-radius:10px}
+details.karte{transition:border-color .15s}
+details.karte:hover,details.karte[open]{border-color:#46578a}
+input,textarea{background:#0d101a;border-radius:8px}
+input:focus,textarea:focus,button:focus-visible{outline-color:var(--blau)}
+.knopf{background:var(--verlauf);color:#0d101a;border-radius:8px}
+.knopf.zweit{background:#2b3558;color:var(--text)}
+.knopf.weg{background:var(--pink);color:#fff}
+#botKnopf{border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.befehle code{color:var(--blau)}
+.blase{background:#10131f}
+#intro{--gruen:#66ba8a;--tuerkis:#72cfd4;--violett:#a27cf5;--pink:#72c8f5;background:linear-gradient(120deg,#10131f 45%,#232d52)}
+#intro svg{filter:drop-shadow(0 0 18px #72c8f5)}
+#intro .logo{background:linear-gradient(90deg,#a27cf5,#72c8f5);-webkit-background-clip:text;background-clip:text;letter-spacing:6px}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true" onclick="this.classList.add('weg')">
+  <i></i><i></i><i></i><i></i>
+  <svg viewBox="0 0 100 100"><path pathLength="100" d="M22 84V16L78 84V16"/></svg>
+  <div class="logo">NORDLICHT</div>
+</div>
+<div class="himmel"><i></i><i></i><i></i></div>
+
+<header>
+  <div class="leiste">
+    <div class="marke"><svg class="zeichen" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="#152336"/><path d="M10 100L50 56l40 44z" fill="#171d29"/><path d="M2 34Q50 98 98 34V12Q50 66 2 12z" fill="#66ba8a"/><path d="M2 24Q50 80 98 24V9Q50 54 2 9z" fill="#72cfd4"/><path d="M4 13Q50 58 96 13" stroke="#8ff0ea" stroke-width="5" fill="none"/><path class="n" pathLength="100" d="M36 78V46L64 78V46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="logo">NORDLICHT</div></div>
+    <nav role="tablist">
+      <button type="button" role="tab" data-tab="wiki">Wiki</button>
+      <button type="button" role="tab" data-tab="admin">Admin</button>
+    </nav>
+    <input id="spielerName" maxlength="20" placeholder="Dein Name" aria-label="Dein Name" autocomplete="nickname">
+  </div>
+</header>
+
+<main>
+  <div class="meldung" id="verbindung" role="alert"></div>
+  <section id="wiki">
+    <div class="banner"><svg class="zeichen gross" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="#152336"/><path d="M10 100L50 56l40 44z" fill="#171d29"/><path d="M2 34Q50 98 98 34V12Q50 66 2 12z" fill="#66ba8a"/><path d="M2 24Q50 80 98 24V9Q50 54 2 9z" fill="#72cfd4"/><path d="M4 13Q50 58 96 13" stroke="#8ff0ea" stroke-width="5" fill="none"/><path class="n" pathLength="100" d="M36 78V46L64 78V46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div><small>MINECRAFT JAVA · PAPER</small><h1><span>NORDLICHT</span> Wiki</h1><p>Anleitungen, Commands und eure Fragen an einem Ort.</p></div></div>
+    <input type="search" id="suche" placeholder="Wiki durchsuchen …" aria-label="Wiki durchsuchen">
+    <div class="wiki" id="wikiListe"></div>
+  </section>
+
+  <section id="admin" hidden>
+    <h1>Admin</h1>
+    <form id="login" class="karte schmal">
+      <label>Passwort<input type="password" id="passwort" autocomplete="current-password" required></label>
+      <button class="knopf">Anmelden</button>
+      <div class="meldung" id="loginMeldung" role="alert"></div>
+    </form>
+
+    <div id="panel" hidden>
+      <div id="status" role="status"></div>
+      <div class="zwei">
+        <form id="wikiForm" class="karte">
+          <h2>Eintrag ins Wiki</h2>
+          <label>Titel<input id="wTitel" maxlength="80" required></label>
+          <label>Text<textarea id="wText" rows="9" required></textarea></label>
+          <label>Commands (optional, einer pro Zeile)<textarea id="wBefehle" rows="3" placeholder="/spawn&#10;/home" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
+          <label>Bilder (optional, auch mehrere)<input type="file" id="wBilder" accept="image/*" multiple></label>
+          <button class="knopf">Eintrag hinzufügen</button>
+        </form>
+      </div>
+      <div class="zwei">
+        <div class="karte"><h2>Wiki-Einträge löschen</h2><div id="wikiAdmin"></div></div>
+      </div>
+      <p><button type="button" class="knopf zweit" id="logout">Abmelden</button></p>
+    </div>
+  </section>
+</main>
+
+<button type="button" id="botKnopf" class="knopf" aria-expanded="false">Wiki-Bot</button>
+<div id="bot" class="karte" role="dialog" aria-label="Wiki-Bot" hidden>
+  <div id="botVerlauf" aria-live="polite"><div class="blase">Hallo! Ich suche für dich im Nordlicht-Wiki. Was möchtest du wissen?</div></div>
+  <form id="botForm"><input id="botFrage" maxlength="200" placeholder="z. B. Wie komme ich zum Spawn?" aria-label="Frage an den Wiki-Bot" autocomplete="off"><button class="knopf">Los</button></form>
+</div>
+
+<script>
+"use strict";
+// ===== Hier die zwei Werte aus Firebase eintragen =====
+const DATENBANK = "https://nordlicht-c96e6-default-rtdb.europe-west1.firebasedatabase.app";   // z. B. https://xyz-default-rtdb.europe-west1.firebasedatabase.app
+const API_KEY   = "AIzaSyD025euLi3YQ4bsJ69Q3tsJK7ibLj0MeMk";  // Web-API-Schlüssel
+// ======================================================
+const ADMIN_MAIL = "admin@nordlicht.example";
+const LOGIN_URL = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=";
+
+const $ = id => document.getElementById(id);
+const BASIS = DATENBANK.replace(/\/+$/, "");
+const eingerichtet = BASIS.startsWith("http") && API_KEY !== "API_" + "SCHLUESSEL";
+const baum = { wiki: {}, fragen: {} };  // Kopie der Datenbank
+const offen = new Set(), entwurf = new Map();
+let token = "", letzteFrage = 0;
+
+try { $("spielerName").value = localStorage.getItem("nordlicht-name") || ""; } catch (e) {}
+$("spielerName").oninput = () => { try { localStorage.setItem("nordlicht-name", $("spielerName").value); } catch (e) {} };
+
+// ----- Live-Verbindung: Änderungen kommen von selbst an -----
+function setze(ziel, teile, wert) {
+  if (!teile.length) return wert || {};
+  let o = ziel;
+  for (const t of teile.slice(0, -1)) o = o[t] ||= {};
+  const letzter = teile[teile.length - 1];
+  if (wert === null) delete o[letzter]; else o[letzter] = wert;
+  return ziel;
+}
+function verbinden(zweig) {
+  const quelle = new EventSource(BASIS + "/" + zweig + ".json");
+  const empfangen = (e, teilweise) => {
+    const { path, data } = JSON.parse(e.data);
+    const teile = path.split("/").filter(Boolean);
+    if (teilweise) for (const [s, w] of Object.entries(data)) baum[zweig] = setze(baum[zweig], [...teile, ...s.split("/")], w);
+    else baum[zweig] = setze(baum[zweig], teile, data);
+    $("verbindung").textContent = "";
+    zeichnen();
+  };
+  quelle.addEventListener("put", e => empfangen(e, false));
+  quelle.addEventListener("patch", e => empfangen(e, true));
+  quelle.addEventListener("cancel", () => $("verbindung").textContent = "Kein Zugriff. Bitte die Firebase-Regeln prüfen.");
+  quelle.onerror = () => $("verbindung").textContent = "Keine Verbindung zur Datenbank …";
+}
+
+async function schreiben(methode, pfad, inhalt, mitAnmeldung) {
+  let res;
+  try {
+    res = await fetch(BASIS + "/" + pfad + ".json" + (mitAnmeldung ? "?auth=" + encodeURIComponent(token) : ""),
+      { method: methode, body: inhalt === undefined ? undefined : JSON.stringify(inhalt) });
+  } catch (e) { throw new Error("Keine Verbindung. Bitte Internet prüfen."); }
+  if (!res.ok) throw new Error(res.status === 401 || res.status === 403
+    ? "Nicht erlaubt. Als Admin bitte neu anmelden."
+    : "Speichern fehlgeschlagen (" + res.status + ").");
+}
+
+function wikiListe() {
+  return Object.entries(baum.wiki).sort(([a], [b]) => a < b ? -1 : 1).map(([id, w]) => ({
+    ...w, id,
+    fragen: Object.entries(baum.fragen[id] || {}).map(([fid, f]) => ({ ...f, id: fid })).sort((a, b) => a.zeit - b.zeit)
+  }));
+}
+
+function neu(tag, text, klasse) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (klasse) el.className = klasse;
+  return el;
+}
+
+function loeschKnopf(aktion) {
+  const b = neu("button", "Löschen", "knopf weg");
+  b.type = "button";
+  let timer;
+  b.onclick = async () => {
+    if (b.textContent === "Löschen") {
+      b.textContent = "Wirklich löschen?";
+      timer = setTimeout(() => b.textContent = "Löschen", 4000);
+      return;
+    }
+    clearTimeout(timer);
+    try { await aktion(); $("status").textContent = "Gelöscht."; }
+    catch (e) { alert(e.message); }
+  };
+  return b;
+}
+
+async function kopieren(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  // Ersatzweg für Browser ohne Zwischenablage-Zugriff
+  const feld = neu("textarea");
+  feld.value = text; feld.readOnly = true;
+  feld.style.cssText = "position:fixed;opacity:0";
+  document.body.append(feld);
+  feld.select(); feld.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  feld.remove();
+  return ok;
+}
+
+function befehlBereich(befehle) {
+  const box = neu("div", "", "befehle");
+  box.append(neu("h3", "Commands"));
+  for (const befehl of befehle) {
+    const zeile = neu("div", "", "zeile"), knopf = neu("button", "Kopieren", "knopf kopieren");
+    knopf.type = "button";
+    let timer;
+    knopf.onclick = async () => {
+      knopf.textContent = await kopieren(befehl) ? "Kopiert ✓" : "Bitte markieren";
+      clearTimeout(timer);
+      timer = setTimeout(() => knopf.textContent = "Kopieren", 2000);
+    };
+    zeile.append(neu("code", befehl), knopf);
+    box.append(zeile);
+  }
+  return box;
+}
+
+function fragenBereich(w) {
+  const box = neu("div", "", "fragen");
+  box.append(neu("h3", "Fragen (" + w.fragen.length + ")"));
+  for (const f of w.fragen) {
+    const zeile = neu("div", "", "zeile"), inhalt = neu("span");
+    inhalt.append(neu("b", f.name), neu("small", new Date(f.zeit).toLocaleDateString("de-DE")), neu("p", f.text));
+    zeile.append(inhalt);
+    if (token) zeile.append(loeschKnopf(() => schreiben("DELETE", "fragen/" + w.id + "/" + f.id, undefined, true)));
+    box.append(zeile);
+  }
+  const form = neu("form"), feld = neu("textarea"), knopf = neu("button", "Frage senden", "knopf"), meldung = neu("div", "", "meldung");
+  feld.rows = 2; feld.maxLength = 500; feld.required = true;
+  feld.id = "frage-" + w.id;
+  feld.value = entwurf.get(w.id) || "";
+  feld.oninput = () => entwurf.set(w.id, feld.value);
+  feld.placeholder = "Deine Frage …"; feld.setAttribute("aria-label", "Deine Frage");
+  form.append(feld, knopf, meldung);
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const name = $("spielerName").value.trim(), text = feld.value.trim();
+    if (!name) { meldung.textContent = "Bitte gib zuerst oben rechts deinen Namen ein."; $("spielerName").focus(); return; }
+    if (!text) return;
+    if (Date.now() - letzteFrage < 5000) { meldung.textContent = "Bitte warte kurz."; return; }
+    knopf.disabled = true;
+    entwurf.delete(w.id);
+    try {
+      await schreiben("POST", "fragen/" + w.id, { name, text, zeit: Date.now() });
+      letzteFrage = Date.now();
+      feld.value = "";
+      const aktuell = $(feld.id); if (aktuell) aktuell.value = "";
+    } catch (err) { entwurf.set(w.id, text); meldung.textContent = err.message; }
+    knopf.disabled = false;
+  };
+  box.append(form);
+  return box;
+}
+
+function zeichneWiki() {
+  const wiki = $("wikiListe"), s = $("suche").value.trim().toLowerCase(), alle = wikiListe();
+  const aktiv = document.activeElement;
+  const merk = aktiv && aktiv.id.startsWith("frage-") ? [aktiv.id, aktiv.selectionStart, aktiv.selectionEnd] : null;
+  wiki.replaceChildren();
+  const treffer = alle.filter(w => (w.titel + " " + w.text + " " + (w.befehle || []).join(" ")).toLowerCase().includes(s));
+  for (const w of treffer) {
+    const d = neu("details", "", "karte");
+    d.append(neu("summary", w.titel), neu("p", w.text));
+    if (w.befehle?.length) d.append(befehlBereich(w.befehle));
+    for (const b of w.bilder || []) { const i = neu("img"); i.src = b; i.alt = "Bild zu " + w.titel; d.append(i); }
+    d.open = offen.has(w.id);
+    d.ontoggle = () => { if (d.isConnected) d.open ? offen.add(w.id) : offen.delete(w.id); };
+    d.append(fragenBereich(w));
+    wiki.append(d);
+  }
+  if (!treffer.length) wiki.append(neu("div", alle.length ? "Nichts gefunden." : "Noch keine Wiki-Einträge.", "leer"));
+  if (merk && $(merk[0])) { $(merk[0]).focus({ preventScroll: true }); $(merk[0]).setSelectionRange(merk[1], merk[2]); }
+}
+
+function zeichnen() {
+  zeichneWiki();
+  const ziel = $("wikiAdmin"), alle = wikiListe();
+  ziel.replaceChildren();
+  for (const w of alle) {
+    const zeile = neu("div", "", "zeile");
+    zeile.append(neu("span", w.titel), loeschKnopf(async () => {
+      await schreiben("DELETE", "fragen/" + w.id, undefined, true);
+      await schreiben("DELETE", "wiki/" + w.id, undefined, true);
+    }));
+    ziel.append(zeile);
+  }
+  if (!alle.length) ziel.append(neu("p", "Noch nichts vorhanden."));
+}
+
+function zeigeTab(name) {
+  document.querySelectorAll("nav button").forEach(b => {
+    const an = b.dataset.tab === name;
+    b.setAttribute("aria-selected", an);
+    $(b.dataset.tab).hidden = !an;
+  });
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => zeigeTab(b.dataset.tab));
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  $("loginMeldung").textContent = "";
+  try {
+    if (!eingerichtet) throw new Error("Firebase ist noch nicht eingetragen.");
+    const res = await fetch(LOGIN_URL + API_KEY, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: ADMIN_MAIL, password: $("passwort").value, returnSecureToken: true }) });
+    if (!res.ok) {
+      const code = (await res.json().catch(() => ({}))).error?.message || "Fehler " + res.status;
+      const gruende = [
+        [/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/, "Passwort falsch, oder der Benutzer " + ADMIN_MAIL + " fehlt in Firebase."],
+        [/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/, "In Firebase ist Email/Password nicht aktiviert."],
+        [/CONFIGURATION_NOT_FOUND/, "In Firebase ist Authentication noch nicht eingerichtet."],
+        [/TOO_MANY_ATTEMPTS/, "Zu viele Versuche. Bitte warte ein paar Minuten."],
+      ];
+      const grund = gruende.find(([muster]) => muster.test(code));
+      throw new Error("Anmeldung fehlgeschlagen. " + (grund ? grund[1] : "") + " (" + code + ")");
+    }
+    token = (await res.json()).idToken;
+    $("login").hidden = true; $("panel").hidden = false;
+    zeichnen();
+  } catch (err) { $("loginMeldung").textContent = err.message; }
+  $("passwort").value = "";
+};
+$("logout").onclick = () => {
+  token = "";
+  $("panel").hidden = true; $("login").hidden = false; $("status").textContent = "";
+  zeichnen();
+};
+
+function bildLesen(datei, max = 500, typ = "image/png") {
+  return new Promise((fertig, fehler) => {
+    const url = URL.createObjectURL(datei), img = new Image();
+    img.onload = () => {
+      const f = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+      const g = c.getContext("2d");
+      if (typ === "image/jpeg") { g.fillStyle = "#111830"; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      fertig(c.toDataURL(typ, 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fehler(); };
+    img.src = url;
+  });
+}
+
+$("wikiForm").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, knopf = form.querySelector("button");
+  const titel = $("wTitel").value.trim(), text = $("wText").value.trim();
+  if (!titel || !text) return;
+  knopf.disabled = true;
+  try {
+    const bilder = [];
+    for (const datei of $("wBilder").files) {
+      try { bilder.push(await bildLesen(datei, 1000, "image/jpeg")); }
+      catch (x) { throw new Error("Ein Bild konnte nicht gelesen werden. Bitte nimm PNG oder JPG."); }
+    }
+    const befehle = $("wBefehle").value.split("\n").map(z => z.trim()).filter(Boolean);
+    await schreiben("POST", "wiki", { titel, text, bilder, befehle }, true);
+    form.reset();
+    $("status").textContent = "Wiki-Eintrag hinzugefügt.";
+  } catch (err) { $("status").textContent = err.message; }
+  knopf.disabled = false;
+};
+$("suche").oninput = zeichneWiki;
+
+// ----- Wiki-Bot: durchsucht die Einträge, keine echte KI -----
+const FUELL = new Set("wie was wo wann wer warum ich du er sie es wir ihr der die das den dem ein eine einen einem und oder ist sind bin kann kannst mein meine dein zum zur zu in im an am auf mit für von man bitte hallo gibt geht komme mache machen bekomme finde nicht auch mir mich".split(" "));
+const woerter = t => (t.toLowerCase().match(/[a-zäöüß0-9]+/g) || []).filter(w => w.length > 1 && !FUELL.has(w));
+function passt(a, b) { return a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))); }
+function suche(frage) {
+  const gesucht = woerter(frage);
+  return wikiListe().map(w => {
+    const felder = [[woerter(w.titel), 5], [woerter((w.befehle || []).join(" ")), 3], [woerter(w.text), 1]];
+    const punkte = gesucht.reduce((summe, g) => summe + Math.max(0, ...felder.map(([liste, wert]) => liste.some(x => passt(x, g)) ? wert : 0)), 0);
+    return { w, punkte };
+  }).filter(t => t.punkte > 0).sort((a, b) => b.punkte - a.punkte);
+}
+function blase(text, klasse = "") {
+  const el = neu("div", text, "blase " + klasse);
+  $("botVerlauf").append(el);
+  return el;
+}
+function antworten(frage) {
+  const treffer = suche(frage);
+  if (!treffer.length) return blase("Dazu finde ich nichts im Wiki. Versuch ein anderes Stichwort oder stell deine Frage unter einem Artikel.");
+  const w = treffer[0].w, el = blase("");
+  el.append(neu("b", w.titel), neu("div", w.text.length > 500 ? w.text.slice(0, 500) + " …" : w.text));
+  if (w.befehle?.length) el.append(befehlBereich(w.befehle));
+  const auf = neu("button", "Artikel öffnen", "knopf zweit");
+  auf.type = "button";
+  auf.onclick = () => {
+    zeigeTab("wiki"); $("suche").value = ""; offen.add(w.id); zeichneWiki(); botZeigen(false);
+    [...$("wikiListe").querySelectorAll("details")].find(d => d.querySelector("summary").textContent === w.titel)?.scrollIntoView();
+  };
+  el.append(auf);
+  if (treffer.length > 1) el.append(neu("div", "Vielleicht auch: " + treffer.slice(1, 4).map(t => t.w.titel).join(", ")));
+  return el;
+}
+function botZeigen(an) {
+  $("bot").hidden = !an;
+  $("botKnopf").setAttribute("aria-expanded", an);
+  $("botKnopf").textContent = an ? "Schließen" : "Wiki-Bot";
+}
+$("botKnopf").onclick = () => botZeigen($("bot").hidden);
+$("botForm").onsubmit = e => {
+  e.preventDefault();
+  const frage = $("botFrage").value.trim();
+  if (!frage) return;
+  $("botFrage").value = "";
+  const meine = blase(frage, "ich");
+  antworten(frage);
+  $("botVerlauf").scrollTop = meine.offsetTop - $("botVerlauf").offsetTop;
+};
+
+zeigeTab("wiki");
+zeichnen();
+if (eingerichtet) { verbinden("wiki"); verbinden("fragen"); }
+else $("verbindung").textContent = "Noch nicht eingerichtet: Die Firebase-Werte fehlen.";
+</script>
+</body>
+</html>
